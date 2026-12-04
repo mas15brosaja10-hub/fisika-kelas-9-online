@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CBT Online - SMP NU-1 Gresik</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none; /* Mencegah seleksi teks untuk keamanan */
+            -webkit-user-select: none;
+        }
+        /* Animasi halus */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- Notifikasi / Modal Peringatan Kustom (Pengganti alert()) -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 fade-in text-center">
+            <div id="modalIcon" class="w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4 text-3xl">
+                <!-- Ikon diisi dinamis -->
+            </div>
+            <h3 id="modalTitle" class="text-xl font-bold text-slate-900 mb-2">Judul Peringatan</h3>
+            <p id="modalMessage" class="text-slate-600 text-sm mb-6 leading-relaxed">Pesan peringatan di sini.</p>
+            <button onclick="closeModal()" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition shadow-md">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    <!-- Header Aplikasi (Tampil saat tidak sedang ujian) -->
+    <header id="mainHeader" class="bg-emerald-800 text-white shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-11 h-11 bg-white text-emerald-800 rounded-xl flex items-center justify-center font-extrabold text-xl shadow">
+                    NU
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl tracking-tight leading-tight">CBT SMP NU-1 GRESIK</h1>
+                    <p class="text-emerald-200 text-xs">Sistem Ujian Berbasis Komputer & Pengawasan Ketat</p>
+                </div>
+            </div>
+            <div class="hidden sm:flex items-center space-x-2 text-xs bg-emerald-900/60 px-3 py-1.5 rounded-full border border-emerald-700">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Mode Keamanan Aktif</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-grow flex items-center justify-center p-4">
+
+        <!-- 1. HALAMAN LOGIN (SISWA & ADMIN) -->
+        <section id="loginSection" class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in">
+            <!-- Tab Switcher Role -->
+            <div class="grid grid-cols-2 bg-slate-100 p-1.5 m-4 rounded-xl border border-slate-200">
+                <button id="tabSiswa" onclick="switchRole('siswa')" class="py-2.5 text-sm font-semibold rounded-lg bg-white text-emerald-700 shadow-sm transition">
+                    <i class="fa-solid fa-user-graduate mr-1.5"></i> Login Siswa
+                </button>
+                <button id="tabAdmin" onclick="switchRole('admin')" class="py-2.5 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition">
+                    <i class="fa-solid fa-user-shield mr-1.5"></i> Login Admin
+                </button>
+            </div>
+
+            <!-- Form Login Siswa -->
+            <form id="formSiswa" onsubmit="handleSiswaLogin(event)" class="p-6 pt-2 space-y-4">
+                <div class="text-center mb-4">
+                    <h2 class="text-xl font-bold text-slate-800">Selamat Datang, Siswa!</h2>
+                    <p class="text-xs text-slate-500 mt-1">Masukkan identitas Anda untuk masuk ke ruang ujian.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">NIS / Nomor Peserta</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-id-card"></i>
+                        </span>
+                        <input type="text" id="siswaNis" required placeholder="Contoh: 2026001" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nama Lengkap</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <input type="text" id="siswaNama" required placeholder="Masukkan nama lengkap Anda" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kelas</label>
+                    <select id="siswaKelas" required class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                        <option value="">-- Pilih Kelas --</option>
+                        <option value="7A">Kelas 7A</option>
+                        <option value="7B">Kelas 7B</option>
+                        <option value="8A">Kelas 8A</option>
+                        <option value="8B">Kelas 8B</option>
+                        <option value="9A">Kelas 9A</option>
+                        <option value="9B">Kelas 9B</option>
+                    </select>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 flex items-start space-x-2.5">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-500 mt-0.5 text-sm"></i>
+                    <span><strong>Perhatian:</strong> Batas mengerjakan maksimal <strong>2 kali</strong>. Dilarang membuka aplikasi/tab lain saat ujian berlangsung.</span>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/20 transition transform active:scale-[0.99]">
+                    Masuk Ruang Ujian <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                </button>
+            </form>
+
+            <!-- Form Login Admin (Hanya Password) -->
+            <form id="formAdmin" onsubmit="handleAdminLogin(event)" class="p-6 pt-2 space-y-5 hidden">
+                <div class="text-center mb-4">
+                    <div class="w-12 h-12 bg-slate-100 text-slate-700 rounded-full flex items-center justify-center mx-auto mb-2 text-xl">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-slate-800">Akses Guru / Admin</h2>
+                    <p class="text-xs text-slate-500 mt-1">Masukkan password administrator SMP NU-1 Gresik.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Password Admin</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-key"></i>
+                        </span>
+                        <input type="password" id="adminPassword" required placeholder="Masukkan password admin..." class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                            <i id="eyeIcon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl shadow-lg transition transform active:scale-[0.99]">
+                    Buka Panel Admin <i class="fa-solid fa-shield-halved ml-1.5"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- 2. DASHBOARD KONFIRMASI SISWA (SEBELUM KLIK KERJAKAN) -->
+        <section id="siswaDashboardSection" class="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8 hidden fade-in">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">Kartu Peserta Ujian</span>
+                    <h2 id="dashNama" class="text-xl font-bold text-slate-900 mt-2">Nama Siswa</h2>
+                    <p id="dashDetail" class="text-sm text-slate-500">NIS: - | Kelas: -</p>
+                </div>
+                <button onclick="logout()" class="text-xs text-slate-500 hover:text-red-600 font-medium px-3 py-1.5 rounded-lg border border-slate-200 hover:border-red-200 transition">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar
+                </button>
+            </div>
+
+            <!-- Status Percobaan -->
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-slate-600">Kesempatan Mengerjakan:</span>
+                    <span id="dashAttemptsBadge" class="text-sm font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">0 / 2 Kali</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm font-medium text-slate-600">Durasi Waktu Ujian:</span>
+                    <span class="text-sm font-bold text-slate-800"><i class="fa-regular fa-clock text-emerald-600 mr-1"></i> 60 Menit (Hitung Mundur)</span>
+                </div>
+            </div>
+
+            <!-- Tata Tertib Keamanan -->
+            <div class="space-y-2.5 mb-6">
+                <h3 class="text-sm font-bold text-slate-800 flex items-center">
+                    <i class="fa-solid fa-shield-cat text-emerald-600 mr-2"></i> Aturan Sistem Keamanan Ujian:
+                </h3>
+                <ul class="text-xs text-slate-600 space-y-2 pl-5 list-disc leading-relaxed">
+                    <li>Aplikasi akan otomatis masuk ke mode <strong>Layar Penuh (Fullscreen)</strong>.</li>
+                    <li><strong>Dilarang keras</strong> berpindah tab, membuka WhatsApp/Google, meminimalkan layar, atau menekan tombol Home.</li>
+                    <li>Jika terdeteksi membuka aplikasi lain, <strong>ujian akan tertutup otomatis</strong>, Anda dikeluarkan ke halaman login, dan kuota percobaan terpakai 1 kali.</li>
+                    <li>Jika kuota <strong>2 kali percobaan habis</strong>, Anda harus melapor ke Guru/Pengawas untuk membuka akses kembali.</li>
+                </ul>
+            </div>
+
+            <!-- Area Tombol Aksi -->
+            <div id="actionAvailable">
+                <button onclick="mulaiUjian()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-xl shadow-lg shadow-emerald-600/30 transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>KERJAKAN SEKARANG</span>
+                </button>
+            </div>
+
+            <!-- Pesan Terkunci Jika >= 2 Kali -->
+            <div id="actionLocked" class="hidden bg-red-50 border border-red-200 rounded-xl p-5 text-center">
+                <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
+                    <i class="fa-solid fa-ban"></i>
+                </div>
+                <h3 class="font-bold text-red-800 text-base mb-1">Akses Ujian Terkunci!</h3>
+                <p class="text-xs text-red-600 leading-relaxed mb-4">
+                    Anda telah mencapai batas maksimal <strong>2 kali</strong> mengerjakan. Silakan hubungi Guru / Admin SMP NU-1 Gresik untuk membuka kembali akses Anda.
+                </p>
+                <button onclick="logout()" class="px-5 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg transition">
+                    Kembali ke Halaman Login
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. RUANG UJIAN AKTIF (FULLSCREEN & GOOGLE FORM) -->
+        <section id="examRoomSection" class="fixed inset-0 bg-slate-900 z-40 hidden flex flex-col">
+            <!-- Top Bar Pengawas & Timer -->
+            <div class="bg-emerald-900 text-white px-4 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-2 border-b border-emerald-700">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-emerald-700 rounded-lg flex items-center justify-center font-bold text-sm">
+                        NU
+                    </div>
+                    <div>
+                        <p id="examStudentInfo" class="font-bold text-xs sm:text-sm leading-tight">Nama Siswa (Kelas)</p>
+                        <p id="examAttemptInfo" class="text-[11px] text-emerald-300">Percobaan ke-1 dari 2</p>
+                    </div>
+                </div>
+
+                <!-- Timer Hitung Mundur -->
+                <div class="flex items-center space-x-2 bg-slate-950/60 px-4 py-1.5 rounded-xl border border-emerald-600/50">
+                    <i class="fa-solid fa-stopwatch text-amber-400 animate-pulse"></i>
+                    <span class="text-xs text-slate-300 hidden sm:inline">Sisa Waktu:</span>
+                    <span id="countdownTimer" class="font-mono font-extrabold text-lg sm:text-xl text-amber-400 tracking-wider">60:00</span>
+                </div>
+
+                <!-- Tombol Selesai Ujian -->
+                <button onclick="konfirmasiSelesai()" class="bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow transition flex items-center space-x-1.5">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <span>Selesai Ujian</span>
+                </button>
+            </div>
+
+            <!-- Banner Peringatan Keamanan -->
+            <div class="bg-amber-500 text-slate-950 text-[11px] sm:text-xs font-semibold px-4 py-1 text-center">
+                <i class="fa-solid fa-lock mr-1"></i> MODE PENGAWASAN AKTIF: Jangan keluar dari halaman ini atau membuka aplikasi lain sebelum menekan tombol "Kirim" di formulir & "Selesai Ujian"!
+            </div>
+
+            <!-- Container Google Form -->
+            <div class="flex-grow w-full bg-white relative">
+                <iframe 
+                    id="googleFormFrame"
+                    src="" 
+                    class="w-full h-full border-0"
+                    allow="fullscreen"
+                    title="Soal Ujian SMP NU-1 Gresik">
+                    Memuat soal ujian...
+                </iframe>
+            </div>
+        </section>
+
+        <!-- 4. PANEL ADMIN / GURU -->
+        <section id="adminSection" class="w-full max-w-5xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden hidden fade-in">
+            <div class="bg-slate-800 text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="bg-emerald-500 text-slate-950 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded">Administrator</span>
+                        <h2 class="text-xl font-bold">Panel Kontrol Guru - SMP NU-1 Gresik</h2>
+                    </div>
+                    <p class="text-slate-300 text-xs mt-1">Kelola akses siswa, pantau jumlah percobaan, dan buka blokir ujian.</p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="renderAdminTable()" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold rounded-xl transition">
+                        <i class="fa-solid fa-rotate mr-1"></i> Refresh Data
+                    </button>
+                    <button onclick="logout()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl transition">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar Admin
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6">
+                <!-- Info Ringkas -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <p class="text-xs text-slate-500 font-medium">Total Siswa Login</p>
+                        <p id="statTotalSiswa" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                        <p class="text-xs text-emerald-700 font-medium">Akses Aktif (&lt; 2x)</p>
+                        <p id="statAktifSiswa" class="text-2xl font-extrabold text-emerald-800 mt-1">0</p>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+                        <p class="text-xs text-red-700 font-medium">Terkunci / Butuh Izin Guru</p>
+                        <p id="statTerkunciSiswa" class="text-2xl font-extrabold text-red-800 mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- Tabel Daftar Siswa -->
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3.5 px-4 font-bold">NIS</th>
+                                <th class="py-3.5 px-4 font-bold">Nama Siswa</th>
+                                <th class="py-3.5 px-4 font-bold">Kelas</th>
+                                <th class="py-3.5 px-4 font-bold text-center">Percobaan</th>
+                                <th class="py-3.5 px-4 font-bold">Catatan / Status Terakhir</th>
+                                <th class="py-3.5 px-4 font-bold text-right">Aksi Guru</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminStudentTableBody" class="divide-y divide-slate-200 text-sm">
+                            <!-- Data diisi via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
+                    <p><i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i> Klik <strong>"Buka Akses (Reset)"</strong> untuk mengizinkan siswa yang terkunci agar dapat mengerjakan kembali.</p>
+                    <button onclick="resetAllStudents()" class="text-red-600 hover:underline font-medium">
+                        Reset Semua Data Ujian
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Konfirmasi Selesai Ujian -->
+    <div id="finishConfirmModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
+            <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+                <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Selesaikan Ujian?</h3>
+            <p class="text-xs text-slate-600 mb-5 leading-relaxed">
+                Pastikan Anda sudah menekan tombol <strong>"Kirim" (Submit)</strong> pada lembar Google Form sebelum mengakhiri sesi ujian ini.
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="tutupKonfirmasiSelesai()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition">
+                    Batal, Kembali
+                </button>
+                <button onclick="akhiriUjian('Selesai mengerjakan ujian')" class="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs transition">
+                    Ya, Saya Selesai
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="mainFooter" class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+        &copy; 2026 SMP NU-1 Gresik. Aplikasi Ujian Online Aman & Terkendali.
+    </footer>
+
+    <!-- LOGIKA APLIKASI JAVASCRIPT -->
+    <script>
+        // URL Google Form yang diberikan
+        const EXAM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfVRPxfmHOn73TM1iKoP_LqChDF3spB98h0IqVZYIV-QrGSeQ/viewform?usp=header";
+        const ADMIN_PASS = "sminusa123";
+        const MAX_ATTEMPTS = 2;
+        const EXAM_DURATION_SECONDS = 60 * 60; // 60 Menit = 3600 detik
+
+        // State Aplikasi
+        let currentUser = null; // Menyimpan objek siswa yang sedang login
+        let isExamActive = false; // Penanda apakah siswa sedang dalam sesi ujian
+        let timerInterval = null;
+        let timeLeft = EXAM_DURATION_SECONDS;
+
+        // Database Siswa di memori & disinkronkan dengan session/local storage agar tidak hilang saat refresh
+        // Catatan: Menggunakan penyimpanan lokal per perangkat untuk simulasi database siswa
+        let studentsDB = JSON.parse(localStorage.getItem('smp_nu1_gresik_cbt_db')) || {};
+
+        function saveDB() {
+            localStorage.setItem('smp_nu1_gresik_cbt_db', JSON.stringify(studentsDB));
+        }
+
+        // --- FUNGSI NAVIGASI & UI ---
+        function showSection(sectionId) {
+            const sections = ['loginSection', 'siswaDashboardSection', 'examRoomSection', 'adminSection'];
+            sections.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(sectionId).classList.remove('hidden');
+
+            // Sembunyikan header & footer utama saat ujian berlangsung
+            if (sectionId === 'examRoomSection') {
+                document.getElementById('mainHeader').classList.add('hidden');
+                document.getElementById('mainFooter').classList.add('hidden');
+            } else {
+                document.getElementById('mainHeader').classList.remove('hidden');
+                document.getElementById('mainFooter').classList.remove('hidden');
+            }
+        }
+
+        function switchRole(role) {
+            const tabSiswa = document.getElementById('tabSiswa');
+            const tabAdmin = document.getElementById('tabAdmin');
+            const formSiswa = document.getElementById('formSiswa');
+            const formAdmin = document.getElementById('formAdmin');
+
+            if (role === 'siswa') {
+                tabSiswa.className = "py-2.5 text-sm font-semibold rounded-lg bg-white text-emerald-700 shadow-sm transition";
+                tabAdmin.className = "py-2.5 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition";
+                formSiswa.classList.remove('hidden');
+                formAdmin.classList.add('hidden');
+            } else {
+                tabAdmin.className = "py-2.5 text-sm font-semibold rounded-lg bg-white text-slate-800 shadow-sm transition";
+                tabSiswa.className = "py-2.5 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition";
+                formAdmin.classList.remove('hidden');
+                formSiswa.classList.add('hidden');
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById('adminPassword');
+            const eyeIcon = document.getElementById('eyeIcon');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                eyeIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                passInput.type = 'password';
+                eyeIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        // --- MODAL KUSTOM ---
+        function showModal(title, message, type = 'warning') {
+            const modal = document.getElementById('customModal');
+            const iconDiv = document.getElementById('modalIcon');
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMessage').innerText = message;
+
+            if (type === 'danger') {
+                iconDiv.className = "w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4 text-3xl bg-red-100 text-red-600";
+                iconDiv.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            } else if (type === 'success') {
+                iconDiv.className = "w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4 text-3xl bg-emerald-100 text-emerald-600";
+                iconDiv.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+            } else {
+                iconDiv.className = "w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4 text-3xl bg-amber-100 text-amber-600";
+                iconDiv.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        // --- LOGIKA LOGIN SISWA ---
+        function handleSiswaLogin(e) {
+            e.preventDefault();
+            const nis = document.getElementById('siswaNis').value.trim();
+            const nama = document.getElementById('siswaNama').value.trim();
+            const kelas = document.getElementById('siswaKelas').value;
+
+            if (!nis || !nama || !kelas) return;
+
+            // Cek apakah siswa sudah ada di database
+            if (!studentsDB[nis]) {
+                studentsDB[nis] = {
+                    nis: nis,
+                    nama: nama,
+                    kelas: kelas,
+                    attempts: 0,
+                    lastStatus: 'Belum mengerjakan'
+                };
+            } else {
+                // Perbarui nama/kelas jika ada koreksi
+                studentsDB[nis].nama = nama;
+                studentsDB[nis].kelas = kelas;
+            }
+            saveDB();
+
+            currentUser = studentsDB[nis];
+            updateSiswaDashboard();
+            showSection('siswaDashboardSection');
+        }
+
+        function updateSiswaDashboard() {
+            if (!currentUser) return;
+            // Ambil data terbaru dari DB
+            currentUser = studentsDB[currentUser.nis];
+
+            document.getElementById('dashNama').innerText = currentUser.nama;
+            document.getElementById('dashDetail').innerText = `NIS: ${currentUser.nis} | Kelas: ${currentUser.kelas}`;
+            
+            const badge = document.getElementById('dashAttemptsBadge');
+            badge.innerText = `${currentUser.attempts} / ${MAX_ATTEMPTS} Kali`;
+
+            if (currentUser.attempts >= MAX_ATTEMPTS) {
+                badge.className = "text-sm font-bold px-3 py-1 rounded-full bg-red-100 text-red-700";
+                document.getElementById('actionAvailable').classList.add('hidden');
+                document.getElementById('actionLocked').classList.remove('hidden');
+            } else {
+                badge.className = "text-sm font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800";
+                document.getElementById('actionAvailable').classList.remove('hidden');
+                document.getElementById('actionLocked').classList.add('hidden');
+            }
+        }
+
+        // --- LOGIKA MEMULAI & MENGAKHIRI UJIAN ---
+        function mulaiUjian() {
+            if (!currentUser) return;
+            
+            // Validasi ulang batas maksimal 2 kali
+            if (currentUser.attempts >= MAX_ATTEMPTS) {
+                updateSiswaDashboard();
+                return;
+            }
+
+            // Tambah jumlah percobaan
+            currentUser.attempts += 1;
+            currentUser.lastStatus = `Sedang ujian (Percobaan ke-${currentUser.attempts})`;
+            studentsDB[currentUser.nis] = currentUser;
+            saveDB();
+
+            // Aktifkan mode Fullscreen browser
+            enterFullscreen();
+
+            // Set informasi di header ruang ujian
+            document.getElementById('examStudentInfo').innerText = `${currentUser.nama} (${currentUser.kelas})`;
+            document.getElementById('examAttemptInfo').innerText = `Percobaan ke-${currentUser.attempts} dari ${MAX_ATTEMPTS}`;
+
+            // Muat Google Form
+            document.getElementById('googleFormFrame').src = EXAM_URL;
+
+            // Tampilkan ruang ujian & aktifkan pengawasan keamanan
+            showSection('examRoomSection');
+            isExamActive = true;
+
+            // Mulai Timer Hitung Mundur 60 Menit
+            startCountdown();
+        }
+
+        function startCountdown() {
+            clearInterval(timerInterval);
+            timeLeft = EXAM_DURATION_SECONDS;
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    akhiriUjian('Waktu ujian 60 menit telah habis!', true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const formatted = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            const timerEl = document.getElementById('countdownTimer');
+            timerEl.innerText = formatted;
+
+            // Peringatan warna merah jika sisa waktu di bawah 5 menit
+            if (timeLeft <= 300) {
+                timerEl.classList.remove('text-amber-400');
+                timerEl.classList.add('text-red-400');
+            } else {
+                timerEl.classList.add('text-amber-400');
+                timerEl.classList.remove('text-red-400');
+            }
+        }
+
+        function konfirmasiSelesai() {
+            document.getElementById('finishConfirmModal').classList.remove('hidden');
+        }
+
+        function tutupKonfirmasiSelesai() {
+            document.getElementById('finishConfirmModal').classList.add('hidden');
+        }
+
+        function akhiriUjian(alasan, isViolationOrTimeout = false) {
+            isExamActive = false;
+            clearInterval(timerInterval);
+            tutupKonfirmasiSelesai();
+            exitFullscreen();
+
+            // Kosongkan iframe agar soal tertutup
+            document.getElementById('googleFormFrame').src = "";
+
+            if (currentUser) {
+                studentsDB[currentUser.nis].lastStatus = alasan;
+                saveDB();
+            }
+
+            // Keluarkan siswa kembali ke halaman login
+            logout();
+
+            if (isViolationOrTimeout) {
+                showModal(
+                    "Sesi Ujian Dihentikan!",
+                    `${alasan} Aplikasi otomatis tertutup dan Anda dikembalikan ke halaman login.`,
+                    "danger"
+                );
+            } else {
+                showModal(
+                    "Ujian Telah Diselesaikan",
+                    "Terima kasih telah mengikuti ujian online SMP NU-1 Gresik. Jawaban Anda telah direkam.",
+                    "success"
+                );
+            }
+        }
+
+        function logout() {
+            isExamActive = false;
+            clearInterval(timerInterval);
+            currentUser = null;
+            document.getElementById('formSiswa').reset();
+            document.getElementById('formAdmin').reset();
+            showSection('loginSection');
+        }
+
+        // --- SISTEM KEAMANAN ANTI-CURANG (LOCKDOWN) ---
+        // 1. Deteksi pindah tab / minimize / buka aplikasi lain (Visibility Change)
+        document.addEventListener("visibilitychange", () => {
+            if (isExamActive && document.hidden) {
+                akhiriUjian("Pelanggaran Keamanan: Terdeteksi membuka aplikasi/tab lain!", true);
+            }
+        });
+
+        // 2. Deteksi kehilangan fokus jendela (Window Blur - misal buka split screen / notifikasi melayang / Alt+Tab)
+        window.addEventListener("blur", () => {
+            if (isExamActive) {
+                // Beri jeda sangat singkat 150ms untuk memastikan bukan klik internal iframe Google Form
+                setTimeout(() => {
+                    if (isExamActive && document.activeElement !== document.getElementById('googleFormFrame') && !document.hasFocus()) {
+                        akhiriUjian("Pelanggaran Keamanan: Fokus layar berpindah ke aplikasi lain!", true);
+                    }
+                }, 150);
+            }
+        });
+
+        // 3. Mencegah klik kanan (Context Menu)
+        document.addEventListener('contextmenu', event => {
+            if (isExamActive) {
+                event.preventDefault();
+            }
+        });
+
+        // 4. Mencegah tombol pintas keyboard (Ctrl+C, Ctrl+V, Alt+Tab, F12, PrintScreen, Esc)
+        document.addEventListener('keydown', (e) => {
+            if (isExamActive) {
+                if (
+                    e.key === 'F12' ||
+                    e.key === 'PrintScreen' ||
+                    (e.ctrlKey && (e.key === 'c' || e.key === 'v' || e.key === 'u' || e.key === 's' || e.key === 'p' || e.key === 't' || e.key === 'n')) ||
+                    (e.altKey && e.key === 'Tab')
+                ) {
+                    e.preventDefault();
+                    showModal("Tindakan Dilarang!", "Tombol pintas dinonaktifkan selama ujian berlangsung.", "warning");
+                }
+            }
+        });
+
+        // Helper Fullscreen API
+        function enterFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen().catch(() => {});
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) {
+                elem.msRequestFullscreen();
+            }
+        }
+
+        function exitFullscreen() {
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        }
+
+        // --- LOGIKA ADMIN / GURU ---
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById('adminPassword').value;
+
+            if (pass === ADMIN_PASS) {
+                renderAdminTable();
+                showSection('adminSection');
+            } else {
+                showModal("Akses Ditolak", "Password Admin yang Anda masukkan salah!", "danger");
+            }
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('adminStudentTableBody');
+            tbody.innerHTML = '';
+
+            const studentList = Object.values(studentsDB);
+            let total = studentList.length;
+            let locked = 0;
+            let active = 0;
+
+            if (total === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
+                            Belum ada data siswa yang login pada perangkat ini.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                studentList.forEach(s => {
+                    const isLocked = s.attempts >= MAX_ATTEMPTS;
+                    if (isLocked) locked++; else active++;
+
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-slate-50 transition";
+                    tr.innerHTML = `
+                        <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700">${s.nis}</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-900">${s.nama}</td>
+                        <td class="py-3.5 px-4 text-slate-600">${s.kelas}</td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isLocked ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">
+                                ${s.attempts} / ${MAX_ATTEMPTS}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs text-slate-500">${s.lastStatus}</td>
+                        <td class="py-3.5 px-4 text-right">
+                            ${isLocked 
+                                ? `<button onclick="unlockStudent('${s.nis}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition">
+                                     <i class="fa-solid fa-unlock mr-1"></i> Buka Akses (Reset)
+                                   </button>`
+                                : `<button onclick="unlockStudent('${s.nis}')" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold rounded-lg transition">
+                                     Reset ke 0
+                                   </button>`
+                            }
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            document.getElementById('statTotalSiswa').innerText = total;
+            document.getElementById('statAktifSiswa').innerText = active;
+            document.getElementById('statTerkunciSiswa').innerText = locked;
+        }
+
+        function unlockStudent(nis) {
+            if (studentsDB[nis]) {
+                studentsDB[nis].attempts = 0;
+                studentsDB[nis].lastStatus = 'Akses dibuka kembali oleh Admin';
+                saveDB();
+                renderAdminTable();
+                showModal("Akses Dibuka", `Kuota mengerjakan untuk siswa ${studentsDB[nis].nama} (NIS: ${nis}) telah direset menjadi 0/2. Siswa dapat mengerjakan kembali.`, "success");
+            }
+        }
+
+        function resetAllStudents() {
+            studentsDB = {};
+            saveDB();
+            renderAdminTable();
+            showModal("Data Direset", "Seluruh riwayat percobaan siswa telah dibersihkan.", "success");
+        }
+    </script>
+</body>
+</html>
